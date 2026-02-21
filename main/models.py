@@ -1,7 +1,5 @@
-from ast import mod
-from email.mime import base
-from encodings.punycode import T
-from turtle import update
+
+from ctypes.wintypes import PINT
 
 from django.db import models
 from django.contrib.auth.models import User
@@ -13,26 +11,28 @@ def get_slug(klass, obj, field = "title"):
     new_slug = base_slug
     
     counter = 1
+    print("got here ")
     
-    while klass.objects.filter(title = new_slug).exists():
+    while klass.objects.filter(slug = new_slug).exists():
         new_slug = f"{base_slug}-{counter}"
+        print("new slug now is = ", new_slug)
         counter += 1
     else:
         return new_slug
     
-
 class Post(models.Model):
     slug = models.SlugField(
         max_length=50,
-        null= True,
+        blank=True,
         unique= True
     )
     title  =  models.CharField(max_length=50, null = True, blank= True)
-    description = models.TextField(max_length=100, null  = True)
+    description = models.TextField(max_length=100, null  = True, blank=True)
     is_completed = models.BooleanField(default=True)
     created_by = models.ForeignKey(
         to= User, 
-        on_delete=models.CASCADE
+        on_delete=models.CASCADE,
+
     )
     created_at = models.DateTimeField(
         auto_now_add=True
@@ -42,6 +42,9 @@ class Post(models.Model):
     
     def save(self, *args, **kwargs):
         if not self.slug:
+            print("new slug is ", get_slug(type(self), 
+                self, 
+                field="title"))
             self.slug = get_slug(
                 type(self), 
                 self, 
@@ -51,4 +54,4 @@ class Post(models.Model):
     
     
     def __str__(self):
-        return f"task {self.name}"
+        return f"task {self.title}"

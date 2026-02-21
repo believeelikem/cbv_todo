@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load  static %}
+
+{% block content %}
+<h2>Detail View </h2>
+<div class="detail-container">
+    <h3>{{task}}</h3>
+    <p>{{task.name}}</p>
+    <p>{{task.description}}</p>
+    
+</div>
+
+
+
+{% endblock content %}
